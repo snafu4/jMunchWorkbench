@@ -37,6 +37,7 @@ class Metrics(BaseModel):
     tokens_saved: Optional[int] = None
     cost_avoided: Optional[float] = None
     retrieval_timing_ms: Optional[float] = None
+    retrieved_content_tokens: Optional[int] = None  # approx tokens in jMRI tool responses
 
 
 class RunRequest(BaseModel):

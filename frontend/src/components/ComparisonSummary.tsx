@@ -5,7 +5,11 @@ interface Props {
 }
 
 export function ComparisonSummary({ summary: s }: Props) {
-  const { tokens, latency_ms, retrieval } = s;
+  const { latency_ms, retrieval } = s;
+  const tokensSaved = retrieval.jmri_tokens_saved ?? 0;
+  const costAvoided = retrieval.jmri_cost_avoided ?? 0;
+  const latencyDeltaS = (latency_ms.jsuite - latency_ms.baseline) / 1000;
+  const latencyFaster = latencyDeltaS < 0;
 
   return (
     <div
@@ -21,93 +25,79 @@ export function ComparisonSummary({ summary: s }: Props) {
         style={{
           fontWeight: 700,
           color: "#6366f1",
-          marginBottom: 12,
+          marginBottom: 14,
           fontSize: 11,
           textTransform: "uppercase",
           letterSpacing: 1,
         }}
       >
-        Comparison Summary
+        jMRI Token Savings
       </div>
 
-      <Section title="Tokens">
-        <CompRow label="Baseline" value={tokens.baseline.toLocaleString()} />
-        <CompRow label="j Suite" value={tokens.jsuite.toLocaleString()} accent />
-        <CompRow
-          label="Saved"
-          value={`${tokens.saved.toLocaleString()} (${tokens.percent_reduction}% reduction)`}
-          bold
-          positive={tokens.saved > 0}
-        />
-      </Section>
+      {tokensSaved > 0 ? (
+        <>
+          {/* Hero metric */}
+          <div
+            style={{
+              background: "#052e16",
+              border: "1px solid #166534",
+              borderRadius: 6,
+              padding: "12px 14px",
+              marginBottom: 12,
+              display: "flex",
+              flexDirection: "column",
+              gap: 6,
+            }}
+          >
+            <div style={{ color: "#86efac", fontSize: 10, textTransform: "uppercase", letterSpacing: 0.5 }}>
+              Context tokens avoided by precision retrieval
+            </div>
+            <div style={{ color: "#22c55e", fontSize: 22, fontWeight: 800, letterSpacing: -0.5 }}>
+              {tokensSaved.toLocaleString()}
+              <span style={{ fontSize: 13, fontWeight: 400, color: "#86efac", marginLeft: 6 }}>tokens saved</span>
+            </div>
+            {costAvoided > 0 && (
+              <div style={{ color: "#4ade80", fontSize: 13, fontWeight: 600 }}>
+                ${costAvoided.toFixed(2)}{" "}
+                <span style={{ color: "#86efac", fontWeight: 400, fontSize: 11 }}>cost avoided</span>
+              </div>
+            )}
+          </div>
 
-      <Section title="Latency">
-        <CompRow label="Baseline" value={`${(latency_ms.baseline / 1000).toFixed(2)}s`} />
-        <CompRow label="j Suite" value={`${(latency_ms.jsuite / 1000).toFixed(2)}s`} accent />
-        <CompRow
-          label="Speedup"
-          value={`${(latency_ms.saved / 1000).toFixed(2)}s (${latency_ms.percent_speedup}%)`}
-          bold
-          positive={latency_ms.saved > 0}
-        />
-      </Section>
+          <div style={{ fontSize: 11, color: "#475569", lineHeight: 1.5, marginBottom: 12 }}>
+            jMRI retrieved only the symbols and sections Claude needed — not entire files.
+            Full-file reads would have sent{" "}
+            <span style={{ color: "#94a3b8" }}>{tokensSaved.toLocaleString()} additional tokens</span>{" "}
+            of context to the model.
+          </div>
+        </>
+      ) : (
+        <div style={{ color: "#475569", fontSize: 12, marginBottom: 12, fontStyle: "italic" }}>
+          No jMRI retrieval data — run a j Suite query that triggers symbol or section lookups.
+        </div>
+      )}
 
-      <Section title="Retrieval">
-        <CompRow label="Baseline files opened" value={retrieval.baseline_files_opened} />
-        <CompRow label="j Suite symbols retrieved" value={retrieval.jsuite_symbols_retrieved} accent />
-        <CompRow label="j Suite sections retrieved" value={retrieval.jsuite_sections_retrieved} accent />
-        {retrieval.jmri_tokens_saved != null && (
-          <CompRow
-            label="jMRI tokens saved (_meta)"
-            value={retrieval.jmri_tokens_saved.toLocaleString()}
-            bold
-            positive
-          />
-        )}
-        {retrieval.jmri_cost_avoided != null && (
-          <CompRow
-            label="Cost avoided"
-            value={`$${retrieval.jmri_cost_avoided.toFixed(5)}`}
-            bold
-            positive
-          />
-        )}
-      </Section>
+      {/* Latency */}
+      <div style={{ borderTop: "1px solid #1e293b", paddingTop: 10, display: "grid", gridTemplateColumns: "1fr auto auto", gap: "4px 14px", alignItems: "center" }}>
+        <span style={{ color: "#475569", fontSize: 10, textTransform: "uppercase", letterSpacing: 0.5, gridColumn: "1 / -1", marginBottom: 2 }}>
+          Latency
+        </span>
+        <span style={{ color: "#64748b" }}>Baseline</span>
+        <span style={{ color: "#94a3b8", textAlign: "right" }}>{(latency_ms.baseline / 1000).toFixed(2)}s</span>
+        <span />
+        <span style={{ color: "#64748b" }}>j Suite</span>
+        <span style={{ color: "#94a3b8", textAlign: "right" }}>{(latency_ms.jsuite / 1000).toFixed(2)}s</span>
+        <span
+          style={{
+            color: latencyFaster ? "#22c55e" : "#f59e0b",
+            fontWeight: 600,
+            fontSize: 11,
+            textAlign: "right",
+          }}
+        >
+          {latencyFaster ? `${Math.abs(latencyDeltaS).toFixed(2)}s faster` : `${latencyDeltaS.toFixed(2)}s slower`}
+        </span>
+      </div>
     </div>
-  );
-}
-
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  return (
-    <div style={{ marginBottom: 12 }}>
-      <div style={{ color: "#475569", fontSize: 10, textTransform: "uppercase", marginBottom: 4 }}>
-        {title}
-      </div>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr auto", gap: "3px 16px" }}>
-        {children}
-      </div>
-    </div>
-  );
-}
-
-function CompRow({
-  label,
-  value,
-  bold,
-  accent,
-  positive,
-}: {
-  label: string;
-  value: string | number;
-  bold?: boolean;
-  accent?: boolean;
-  positive?: boolean;
-}) {
-  const color = positive ? "#22c55e" : accent ? "#6366f1" : "#94a3b8";
-  return (
-    <>
-      <span style={{ color: "#64748b" }}>{label}</span>
-      <span style={{ color, fontWeight: bold ? 700 : 400, textAlign: "right" }}>{value}</span>
-    </>
   );
 }

@@ -50,6 +50,7 @@ export interface Metrics {
   tokens_saved?: number;
   cost_avoided?: number;
   retrieval_timing_ms?: number;
+  retrieved_content_tokens?: number;
 }
 
 export interface RunResult {

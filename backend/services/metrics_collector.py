@@ -29,7 +29,11 @@ def merge_jmri_meta(metrics: Metrics, meta_fields: list[dict]) -> Metrics:
     for meta in meta_fields:
         tokens_saved += meta.get("tokens_saved", 0) or meta.get("total_tokens_saved", 0)
         timing_ms += meta.get("timing_ms", 0.0)
-        cost_avoided += meta.get("cost_avoided", 0.0)
+        # cost_avoided is a per-model dict; sum all model values into a scalar
+        ca = meta.get("cost_avoided", 0.0)
+        if isinstance(ca, dict):
+            ca = sum(ca.values())
+        cost_avoided += ca
 
     if tokens_saved:
         metrics.tokens_saved = tokens_saved

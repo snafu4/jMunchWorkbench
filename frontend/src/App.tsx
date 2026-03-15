@@ -3,7 +3,6 @@ import { api } from "./api/client";
 import type { Repo, RunResult, RunMode, ComparisonSummary } from "./api/client";
 import { RepoSelector } from "./components/RepoSelector";
 import { ChatPane } from "./components/ChatPane";
-import { ComparisonSummary as ComparisonSummaryCard } from "./components/ComparisonSummary";
 
 const PRESET_PROMPTS = [
   "How does this app authenticate users?",
@@ -280,8 +279,6 @@ export default function App() {
           )}
         </div>
 
-        {/* Comparison summary */}
-        {comparison && <ComparisonSummaryCard summary={comparison} />}
       </div>
 
       {/* Right Pane — Chat transcript */}
@@ -300,7 +297,13 @@ export default function App() {
             <span style={{ marginLeft: 8, color: "#334155" }}>— {selectedRepo.name}</span>
           )}
         </div>
-        <ChatPane runs={repoRuns} polling={polling} />
+        <ChatPane
+          runs={repoRuns}
+          polling={polling}
+          comparison={comparison}
+          lastBaselineId={lastBaselineId}
+          lastJSuiteId={lastJSuiteId}
+        />
       </div>
     </div>
   );

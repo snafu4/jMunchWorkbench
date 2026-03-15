@@ -54,6 +54,18 @@ def _extract_meta(result: Any) -> dict | None:
     return None
 
 
+def _normalize_tool(t: dict, prefix: str) -> dict:
+    """
+    Normalize an MCP tool schema for the Claude API.
+    - Renames inputSchema (MCP camelCase) -> input_schema (Claude snake_case)
+    - Prefixes name to avoid collisions across servers
+    """
+    out = {**t, "name": f"{prefix}{t['name']}"}
+    if "inputSchema" in out and "input_schema" not in out:
+        out["input_schema"] = out.pop("inputSchema")
+    return out
+
+
 def _build_tool_list(code_tools: list[dict], doc_tools: list[dict]) -> list[dict]:
     """
     Merge tool schemas from both MCP servers into a single list for Claude.
@@ -61,9 +73,9 @@ def _build_tool_list(code_tools: list[dict], doc_tools: list[dict]) -> list[dict
     """
     tools = []
     for t in code_tools:
-        tools.append({**t, "name": f"code__{t['name']}"})
+        tools.append(_normalize_tool(t, "code__"))
     for t in doc_tools:
-        tools.append({**t, "name": f"docs__{t['name']}"})
+        tools.append(_normalize_tool(t, "docs__"))
     return tools
 
 
@@ -105,6 +117,7 @@ def run_jsuite(
         symbols_retrieved = 0
         sections_retrieved = 0
         tool_calls_total = 0
+        retrieved_content_chars = 0  # sum of jMRI retrieve response sizes
         meta_fields: list[dict] = []
         context_parts: list[str] = []
 
@@ -185,6 +198,7 @@ def run_jsuite(
 
                 # count retrieval artifacts
                 if jmri_kind == "jmri_retrieve":
+                    retrieved_content_chars += len(result_str)
                     if "symbol" in actual_name:
                         symbols_retrieved += 1
                     elif "section" in actual_name:
@@ -219,6 +233,7 @@ def run_jsuite(
             messages.append({"role": "user", "content": tool_results})
 
     elapsed_ms = (time.perf_counter() - t_start) * 1000
+    retrieved_content_tokens = retrieved_content_chars // 4  # ~4 chars per token
     metrics = Metrics(
         input_tokens=total_input_tokens,
         output_tokens=total_output_tokens,
@@ -227,6 +242,7 @@ def run_jsuite(
         tool_calls=tool_calls_total,
         symbols_retrieved=symbols_retrieved,
         sections_retrieved=sections_retrieved,
+        retrieved_content_tokens=retrieved_content_tokens if retrieved_content_tokens else None,
     )
     metrics = merge_jmri_meta(metrics, meta_fields)
 
