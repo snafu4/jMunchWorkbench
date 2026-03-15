@@ -6,6 +6,22 @@
 
 ---
 
+## The problem this solves
+
+Anthropic publishes RULER benchmark results showing how well their models handle long contexts. At 1 million tokens, Claude Opus scores **78.3%**.
+
+![Anthropic RULER benchmark — context reliability vs. token count](docs/context-reliability.jpg)
+
+You can pay **$5 per million tokens** for a 78.3% chance the model actually uses what you sent.
+
+**Or** you can send 480 tokens at 96% retrieval precision using [jCodemunch](https://github.com/jgravelle/jcodemunch-mcp) + [jDocMunch](https://github.com/jgravelle/jdocmunch-mcp).
+
+The tradeoff isn't just cost. It's that long-context degradation is structural — the model's ability to locate and use a specific fact falls off as context grows, regardless of how much you pay. jMRI sidesteps this entirely by never stuffing the context in the first place. Claude gets exactly the symbols and sections it asked for, nothing else.
+
+This harness lets you measure that difference on your own code.
+
+---
+
 ## What this is
 
 jMunchWorkbench exists to let you verify the token efficiency claims made for [jcodemunch-mcp](https://github.com/jgravelle/jcodemunch-mcp) and [jdocmunch-mcp](https://github.com/jgravelle/jdocmunch-mcp) **on your own codebases, with your own prompts, right now**.
