@@ -65,7 +65,7 @@ If you find a bug, fix it in your fork. If you want a feature, add it. The code 
 
 - Python 3.10+
 - Node.js 18+
-- `ANTHROPIC_API_KEY`
+- `ANTHROPIC_API_KEY` (only required when using Anthropic API mode)
 - jCodemunch and jDocMunch installed: `pip install jcodemunch-mcp jdocmunch-mcp`
 
 ### Backend
@@ -77,6 +77,30 @@ pip install -r requirements.txt
 echo "ANTHROPIC_API_KEY=sk-ant-..." > .env
 uvicorn main:app --port 8000
 ```
+
+To use a headless Claude backend instead of Anthropic's hosted API:
+
+- **Claude-compatible HTTP backend**
+
+```bash
+cd backend
+echo "CLAUDE_BACKEND_MODE=headless_http" >> .env
+echo "CLAUDE_BACKEND_BASE_URL=http://localhost:8080" >> .env
+echo "CLAUDE_BACKEND_API_KEY=headless" >> .env
+```
+
+- **Claude Code CLI headless mode** (no backend URL required)
+
+```bash
+cd backend
+echo "CLAUDE_BACKEND_MODE=headless_cli" >> .env
+# optional
+echo "CLAUDE_CLI_CMD=claude" >> .env
+echo "CLAUDE_CLI_TIMEOUT_S=300" >> .env
+```
+
+You can also force CLI headless mode per run without changing env by prefixing the model with `headless/`.
+Example: `headless/sonnet`.
 
 ### Frontend
 
@@ -134,6 +158,11 @@ FastAPI docs auto-generated at `http://localhost:8000/docs`.
 
 | Variable | Default | Purpose |
 |----------|---------|---------|
-| `ANTHROPIC_API_KEY` | — | Required |
+| `ANTHROPIC_API_KEY` | — | Required when `CLAUDE_BACKEND_MODE=api` |
+| `CLAUDE_BACKEND_MODE` | `api` | Claude connection mode: `api`, `headless_http`, or `headless_cli` |
+| `CLAUDE_BACKEND_BASE_URL` | `http://localhost:8080` | Base URL for a Claude-compatible headless backend |
+| `CLAUDE_BACKEND_API_KEY` | `ANTHROPIC_API_KEY` (or `headless`) | Auth token sent to headless backend |
+| `CLAUDE_CLI_CMD` | `claude` | Claude Code CLI command used in `headless_cli` mode |
+| `CLAUDE_CLI_TIMEOUT_S` | `300` | Timeout (seconds) for one Claude CLI request |
 | `JCODEMUNCH_CMD` | `jcodemunch-mcp` | Override if using npx or a local path |
 | `JDOCMUNCH_CMD` | `jdocmunch-mcp` | Override if using npx or a local path |

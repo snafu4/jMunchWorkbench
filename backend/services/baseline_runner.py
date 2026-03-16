@@ -10,9 +10,8 @@ import fnmatch
 from pathlib import Path
 from typing import Any
 
-import anthropic
-
 from config import DEFAULT_MAX_TOKENS, MAX_FILE_SIZE_BYTES, MAX_BASELINE_FILES
+from services.claude_client import create_claude_client
 from models.run import TraceStep, Metrics
 from services.metrics_collector import collect_from_usage
 
@@ -167,7 +166,7 @@ def run_baseline(
     """
     Returns (answer, metrics, trace, context_sent).
     """
-    client = anthropic.Anthropic()
+    client = create_claude_client(repo_path=repo_path)
     repo = Path(repo_path)
 
     system = (

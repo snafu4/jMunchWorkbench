@@ -6,6 +6,11 @@ load_dotenv(Path(__file__).parent / ".env")
 
 # Anthropic
 ANTHROPIC_API_KEY = os.environ.get("ANTHROPIC_API_KEY", "")
+CLAUDE_BACKEND_MODE = os.environ.get("CLAUDE_BACKEND_MODE", "api").lower()
+CLAUDE_BACKEND_BASE_URL = os.environ.get("CLAUDE_BACKEND_BASE_URL", "http://localhost:8080")
+CLAUDE_BACKEND_API_KEY = os.environ.get("CLAUDE_BACKEND_API_KEY", ANTHROPIC_API_KEY or "headless")
+CLAUDE_CLI_CMD = os.environ.get("CLAUDE_CLI_CMD", "claude")
+CLAUDE_CLI_TIMEOUT_S = int(os.environ.get("CLAUDE_CLI_TIMEOUT_S", "300"))
 DEFAULT_MODEL = "claude-sonnet-4-6"
 DEFAULT_TEMPERATURE = 0.0
 DEFAULT_MAX_TOKENS = 4096
