@@ -8,9 +8,8 @@ import json
 from pathlib import Path
 from typing import Any
 
-import anthropic
-
 from config import JCODEMUNCH_CMD, JDOCMUNCH_CMD
+from services.claude_client import create_claude_client
 from models.run import TraceStep, Metrics
 from services.mcp_client import MCPClient
 from services.metrics_collector import collect_from_usage, merge_jmri_meta
@@ -89,7 +88,7 @@ def run_jsuite(
     """
     Returns (answer, metrics, trace, context_sent).
     """
-    client = anthropic.Anthropic()
+    client = create_claude_client(repo_path=repo_path)
     repo = Path(repo_path)
 
     with MCPClient(JCODEMUNCH_CMD) as code_mcp, MCPClient(JDOCMUNCH_CMD) as doc_mcp:
@@ -196,6 +195,8 @@ def run_jsuite(
                 if meta:
                     meta_fields.append(meta)
 
+                result_str = json.dumps(result) if isinstance(result, dict) else str(result)
+
                 # count retrieval artifacts
                 if jmri_kind == "jmri_retrieve":
                     retrieved_content_chars += len(result_str)
@@ -208,8 +209,6 @@ def run_jsuite(
                         + (json.dumps(result, indent=2)[:2000] if isinstance(result, dict)
                            else str(result)[:2000])
                     )
-
-                result_str = json.dumps(result) if isinstance(result, dict) else str(result)
 
                 step += 1
                 trace.append(TraceStep(
